@@ -1,54 +1,17 @@
-// Confirmed mappings only. The creator must supply the remaining alphabet.
-const confirmed = {
-  A:"1", B:"2", C:"3", D:"4", E:"5", F:"6", G:"7", H:"8", I:"9",
-  J:"1+X", K:"1+1", L:"1+2", M:"1+3"
-};
-const reverse = Object.fromEntries(Object.entries(confirmed).map(([letter,code])=>[code,letter]));
-const source = document.querySelector("#source");
-const direction = document.querySelector("#direction");
-const result = document.querySelector("#result");
-const notice = document.querySelector("#notice");
-const copy = document.querySelector("#copy");
-const counter = document.querySelector("#counter");
-const alphabet = document.querySelector("#alphabet");
-
-Object.entries(confirmed).forEach(([letter,code])=>{
-  const item=document.createElement("div");
-  item.className="letter";
-  const a=document.createElement("b"); a.textContent=letter;
-  const b=document.createElement("code"); b.textContent=code;
-  item.append(a,b); alphabet.append(item);
-});
-source.addEventListener("input",()=>counter.textContent=source.value.length+" characters");
-document.querySelector("#translate").addEventListener("click",()=>{
-  const text=source.value.trim();
-  if(!text){result.textContent="Type something first.";copy.disabled=true;return;}
-  if(direction.value==="to-code"){
-    const unknown=[...new Set([...text.toUpperCase()].filter(ch=>/[A-Z]/.test(ch)&&!(ch in confirmed)))];
-    if(unknown.length){
-      result.textContent="Cannot translate yet. These letters have no confirmed mapping: "+unknown.join(", ");
-      notice.textContent="No mappings were invented. Ask the creator to define the missing letters.";
-      copy.disabled=true;return;
-    }
-    const words=text.toUpperCase().split(/\s+/);
-    const encoded=words.map(word=>[...word].map(ch=>confirmed[ch]??ch).join(" "));
-    result.textContent=encoded.join("\n")+" (b)";
-    notice.textContent="Translated using confirmed A–M mappings. Word breaks are displayed on separate lines in this prototype.";
-  }else{
-    const clean=text.replace(/\s*\(b\)\s*$/i,"").trim();
-    const tokens=clean.split(/\s+/);
-    const unknown=tokens.filter(token=>/^[0-9X+]+$/i.test(token)&&!(token in reverse));
-    if(unknown.length){
-      result.textContent="Cannot decode these unconfirmed code groups: "+[...new Set(unknown)].join(", ");
-      notice.textContent="The code format or mapping for these groups has not been confirmed.";
-      copy.disabled=true;return;
-    }
-    result.textContent=tokens.map(token=>reverse[token]??token).join("");
-    notice.textContent="Decoded using confirmed mappings only. This reverse mode is a limited prototype.";
-  }
-  copy.disabled=false;
-});
-copy.addEventListener("click",async()=>{
-  try{await navigator.clipboard.writeText(result.textContent);copy.textContent="Copied!";setTimeout(()=>copy.textContent="Copy result",1300);}
-  catch{notice.textContent="Clipboard access isn't available here. Select and copy the result manually.";}
-});
+const confirmed={A:"1",B:"2",C:"3",D:"4",E:"5",F:"6",G:"7",H:"8",I:"9",J:"1+X",K:"1+1",L:"1+2",M:"1+3",N:"1+4",O:"1+5",P:"1+6",Q:"1+7",R:"1+8",S:"1+9",T:"2+X",U:"2+1",V:"2+2",W:"2+3",X:"2+4",Y:"2+5",Z:"2+6"};
+const reverse=Object.fromEntries(Object.entries(confirmed).map(([letter,code])=>[code,letter]));
+const $=s=>document.querySelector(s);
+const source=$("#source"),direction=$("#direction"),result=$("#result"),copy=$("#copy"),notice=$("#notice");
+const alphabet=$("#alphabet-grid");
+Object.entries(confirmed).forEach(([letter,code])=>{const item=document.createElement("div");item.className="letter";const a=document.createElement("b");a.textContent=letter;const b=document.createElement("code");b.textContent=code;item.append(a,b);alphabet.append(item)});
+function encode(input){return input.toUpperCase().split(/(\s+)/).map(part=>/^\s+$/.test(part)?(part.length>=1?"  ":" "):[...part].map(ch=>confirmed[ch]??ch).join(" ")).join("").replace(/\s+/g," ").trim().replace(/ (?=[.,!?;:])/g,"")+" (b)";}
+function decode(input){const clean=input.trim().replace(/\s*\(b\)\s*$/i,"");return clean.split(/ {2,}/).map(word=>word.trim().split(/\s+/).map(token=>reverse[token]??token).join("")).join(" ");}
+function translate(){const value=source.value;if(!value.trim()){result.textContent="Type something first.";copy.disabled=true;return}const output=direction.value==="to-code"?encode(value):decode(value);result.textContent=output;copy.disabled=false;$("#result-count").textContent=output.length+" characters";$("#result-status").textContent="Complete";notice.textContent=direction.value==="to-code"?"Encoded with the complete A–Z mapping. Punctuation is preserved.":"Decoded with the complete A–Z mapping. Word gaps use double spaces."; }
+$("#translate").addEventListener("click",translate);
+source.addEventListener("input",()=>{$("#counter").textContent=source.value.length+" characters";});
+direction.addEventListener("change",()=>{const toCode=direction.value==="to-code";source.placeholder=toCode?"Type English text here…":"Paste Bynthym Code here…";result.textContent="Your translation will appear here.";copy.disabled=true;});
+$("#clear").addEventListener("click",()=>{source.value="";result.textContent="Your translation will appear here.";copy.disabled=true;$("#counter").textContent="0 characters";$("#result-count").textContent="Waiting for input";});
+copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(result.textContent);copy.textContent="Copied!";setTimeout(()=>copy.textContent="Copy",1300)}catch{notice.textContent="Clipboard unavailable. Select the result and copy it manually."}});
+$("#lookup-form").addEventListener("submit",async e=>{e.preventDefault();const word=$("#lookup-word").value.trim();const box=$("#dictionary-result");if(!word)return;box.textContent="Looking up "+word+"…";try{const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));if(!response.ok)throw new Error("No definition found for that word.");const data=await response.json();const entry=data[0];box.replaceChildren();const h=document.createElement("h3");h.textContent=entry.word;box.append(h);if(entry.phonetic){const p=document.createElement("p");p.className="phonetic";p.textContent=entry.phonetic;box.append(p)}let count=0;for(const meaning of entry.meanings||[]){for(const def of meaning.definitions||[]){if(count++>=5)break;const p=document.createElement("p");p.textContent=meaning.partOfSpeech+": "+def.definition;box.append(p)}if(count>=5)break}const encoded=document.createElement("div");encoded.className="encoded";encoded.textContent="Bynthym spelling: "+encode(entry.word);box.append(encoded)}catch(err){box.textContent=err.message+" Check the spelling or try another word. The lookup needs an internet connection."}});
+let installPrompt=null;const installButton=$("#install");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});installButton.addEventListener("click",async()=>{if(!installPrompt){alert("Open your browser menu and choose Add to Home screen or Install app.");return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
