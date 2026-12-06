@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <meta name="description" content="BynthymTranslator — a translator for Bynthym Code.">
+  <title>BynthymTranslator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="BynthymTranslator home">
+        <span class="brand-mark">B</span>
+        <span>Bynthym<span class="muted">Translator</span></span>
+      </a>
+      <span class="status"><i></i> Prototype</span>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">YOUR LANGUAGE. YOUR RULES.</p>
+      <h1>Speak beyond<br><span>the ordinary.</span></h1>
+      <p class="intro">A home for Bynthym Code. Translate, explore, and grow your dictionary.</p>
+    </section>
+
+    <section class="translator panel" aria-labelledby="translator-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">TRANSLATION STUDIO</p>
+          <h2 id="translator-title">Translator</h2>
+        </div>
+        <span class="beta">BETA</span>
+      </div>
+
+      <div class="language-row">
+        <label for="source">English</label>
+        <span class="swap" aria-hidden="true">→</span>
+        <label for="direction">Bynthym Code</label>
+      </div>
+      <select id="direction" aria-label="Translation direction">
+        <option value="to-code">English → Bynthym Code</option>
+        <option value="to-english">Bynthym Code → English</option>
+      </select>
+
+      <label class="field-label" for="source">Your text</label>
+      <textarea id="source" rows="5" placeholder="Type something here…" spellcheck="false"></textarea>
+      <div class="actions">
+        <span id="counter">0 characters</span>
+        <button class="primary" id="translate" type="button">Translate <span aria-hidden="true">↗</span></button>
+      </div>
+
+      <div class="result-head">
+        <span class="field-label">Result</span>
+        <button class="copy" id="copy" type="button" disabled>Copy result</button>
+      </div>
+      <div id="result" class="result" aria-live="polite">Your translation will appear here.</div>
+      <p id="notice" class="notice" role="status">This prototype only translates confirmed mappings. Unknown letters will be flagged, not guessed.</p>
+    </section>
+
+    <section class="dictionary panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">THE OFFICIAL RECORD</p>
+          <h2>Known alphabet</h2>
+        </div>
+        <span class="count">13 entries</span>
+      </div>
+      <p class="dictionary-intro">Only mappings already confirmed by the creator are shown.</p>
+      <div class="alphabet" id="alphabet"></div>
+      <div class="rule-note">
+        <strong>Writing rules currently recorded</strong>
+        <ul>
+          <li>No two-digit numbers: split their parts with a plus sign.</li>
+          <li>J is written as <code>1+X</code>.</li>
+          <li>Every sentence ends with <code>(b)</code>.</li>
+          <li><code>(b)</code> is a sentence marker, not a dictionary word.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>Made for Bynthym Code · Created by its language creator</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
