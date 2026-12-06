@@ -4,83 +4,63 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10131c">
-  <meta name="description" content="BynthymTranslator — a translator for Bynthym Code.">
-  <title>BynthymTranslator</title>
+  <meta name="description" content="Translate English letters into Bynthym Code, explore the alphabet, and look up English words.">
+  <title>BynthymTranslator — Your language, your rules</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">B</span><span>Bynthym<span class="muted">Translator</span></span></a>
+    <nav><a href="#translator">Translator</a><a href="#alphabet">Alphabet</a><a href="#dictionary">Dictionary</a></nav>
+    <button class="install-btn" id="install" hidden>Install app</button>
+  </header>
   <main class="app">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="BynthymTranslator home">
-        <span class="brand-mark">B</span>
-        <span>Bynthym<span class="muted">Translator</span></span>
-      </a>
-      <span class="status"><i></i> Prototype</span>
-    </header>
-
     <section class="hero">
-      <p class="eyebrow">YOUR LANGUAGE. YOUR RULES.</p>
-      <h1>Speak beyond<br><span>the ordinary.</span></h1>
-      <p class="intro">A home for Bynthym Code. Translate, explore, and grow your dictionary.</p>
+      <p class="eyebrow">THE HOME OF BYNTHYM CODE</p>
+      <h1>Your language.<br><span>Your rules.</span></h1>
+      <p class="intro">Translate text, explore the complete A–Z mapping, and build the Bynthym dictionary.</p>
+      <a class="hero-link" href="#translator">Start translating <span>↓</span></a>
     </section>
 
-    <section class="translator panel" aria-labelledby="translator-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">TRANSLATION STUDIO</p>
-          <h2 id="translator-title">Translator</h2>
-        </div>
-        <span class="beta">BETA</span>
+    <section class="panel translator" id="translator">
+      <div class="section-heading"><div><p class="eyebrow">TRANSLATION STUDIO</p><h2>Translator</h2></div><span class="live-pill"><i></i> Ready</span></div>
+      <label class="field-label" for="direction">Translation direction</label>
+      <select id="direction"><option value="to-code">English → Bynthym Code</option><option value="to-english">Bynthym Code → English</option></select>
+      <div class="editor-grid">
+        <div><div class="field-top"><label class="field-label" for="source">Input</label><button class="text-btn" id="clear" type="button">Clear</button></div><textarea id="source" rows="6" placeholder="Type or paste your text here…" spellcheck="false"></textarea><div class="under-field"><span id="counter">0 characters</span><span>Letters A–Z supported</span></div></div>
+        <div><div class="field-top"><span class="field-label">Translation</span><button class="text-btn" id="copy" type="button" disabled>Copy</button></div><div id="result" class="result" aria-live="polite">Your translation will appear here.</div><div class="under-field"><span id="result-count">Waiting for input</span><span id="result-status">—</span></div></div>
       </div>
-
-      <div class="language-row">
-        <label for="source">English</label>
-        <span class="swap" aria-hidden="true">→</span>
-        <label for="direction">Bynthym Code</label>
-      </div>
-      <select id="direction" aria-label="Translation direction">
-        <option value="to-code">English → Bynthym Code</option>
-        <option value="to-english">Bynthym Code → English</option>
-      </select>
-
-      <label class="field-label" for="source">Your text</label>
-      <textarea id="source" rows="5" placeholder="Type something here…" spellcheck="false"></textarea>
-      <div class="actions">
-        <span id="counter">0 characters</span>
-        <button class="primary" id="translate" type="button">Translate <span aria-hidden="true">↗</span></button>
-      </div>
-
-      <div class="result-head">
-        <span class="field-label">Result</span>
-        <button class="copy" id="copy" type="button" disabled>Copy result</button>
-      </div>
-      <div id="result" class="result" aria-live="polite">Your translation will appear here.</div>
-      <p id="notice" class="notice" role="status">This prototype only translates confirmed mappings. Unknown letters will be flagged, not guessed.</p>
+      <div class="actions"><button class="primary" id="translate" type="button">Translate <span>↗</span></button><span class="hint">Word gaps are shown with two spaces. Every translated sentence ends with (b).</span></div>
+      <p id="notice" class="notice" role="status">Uses the creator-confirmed A–Z mapping. Punctuation is preserved.</p>
     </section>
 
-    <section class="dictionary panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">THE OFFICIAL RECORD</p>
-          <h2>Known alphabet</h2>
-        </div>
-        <span class="count">13 entries</span>
-      </div>
-      <p class="dictionary-intro">Only mappings already confirmed by the creator are shown.</p>
-      <div class="alphabet" id="alphabet"></div>
-      <div class="rule-note">
-        <strong>Writing rules currently recorded</strong>
-        <ul>
-          <li>No two-digit numbers: split their parts with a plus sign.</li>
-          <li>J is written as <code>1+X</code>.</li>
-          <li>Every sentence ends with <code>(b)</code>.</li>
-          <li><code>(b)</code> is a sentence marker, not a dictionary word.</li>
-        </ul>
+    <section class="panel" id="alphabet">
+      <div class="section-heading"><div><p class="eyebrow">THE OFFICIAL LETTER MAP</p><h2>Bynthym alphabet</h2></div><span class="count">26 letters</span></div>
+      <p class="section-intro">The A–Z mapping confirmed for this version of Bynthym Code.</p>
+      <div class="alphabet" id="alphabet-grid"></div>
+      <div class="rule-grid">
+        <div class="rule"><b>Plus signs</b><p>Join parts of a code. Never write a two-digit number.</p></div>
+        <div class="rule"><b>Word gaps</b><p>A double space separates words in this translator.</p></div>
+        <div class="rule"><b>Sentence marker</b><p>Every translated sentence ends with <code>(b)</code>.</p></div>
       </div>
     </section>
 
-    <footer>Made for Bynthym Code · Created by its language creator</footer>
+    <section class="panel" id="dictionary">
+      <div class="section-heading"><div><p class="eyebrow">WORD EXPLORER</p><h2>English dictionary</h2></div><span class="count">Online lookup</span></div>
+      <p class="section-intro">Look up an English word, read its available definition, and translate its spelling into Bynthym Code.</p>
+      <form id="lookup-form" class="lookup-form"><input id="lookup-word" type="search" placeholder="Search an English word…" autocomplete="off" required><button class="primary" type="submit">Look up</button></form>
+      <div id="dictionary-result" class="dictionary-result" aria-live="polite">Search a word to see its definition.</div>
+      <p class="notice">Definitions are retrieved from the free Dictionary API. This is not a copy of Oxford's copyrighted dictionary.</p>
+    </section>
+
+    <section class="panel about">
+      <p class="eyebrow">ABOUT THIS PROJECT</p><h2>Created for Bynthym Code.</h2>
+      <p>Bynthym Code is an original language project. Its creator has the final say on every mapping and writing rule. This website translates letter-by-letter; it does not claim to understand grammar or invent vocabulary meanings.</p>
+    </section>
   </main>
+  <footer><span>BynthymTranslator</span><span>Made for the Bynthym Code project</span></footer>
   <script src="app.js"></script>
 </body>
 </html>
